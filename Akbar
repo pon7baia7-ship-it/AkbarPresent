@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Реферат про серверы — By Akbar</title>
+  <style>
+    :root {
+      --bg: #040816;
+      --bg2: #0a1630;
+      --bg3: #101f42;
+      --card: rgba(10, 22, 48, 0.68);
+      --card-strong: rgba(12, 26, 56, 0.88);
+      --line: rgba(140, 210, 255, 0.18);
+      --text: #ecf6ff;
+      --muted: #a8bdd9;
+      --accent: #63e6ff;
+      --accent2: #8b5cff;
+      --accent3: #42f5b9;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
+      --glow: 0 0 28px rgba(99, 230, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 252, 0.18), transparent 24%),
+        radial-gradient(circle at 85% 25%, rgba(99, 230, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 50% 80%, rgba(66, 245, 185, 0.08), transparent 26%),
+        linear-gradient(135deg, var(--bg), var(--bg2), var(--bg3));
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .grid,
+    .stars,
+    .server-bg,
+    .floating {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .grid {
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, rgba(255,255,255,0.8), rgba(255,255,255,0.15));
+    }
+
+    .stars {
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.9) 1px, transparent 1.5px),
+        radial-gradient(circle at 75% 20%, rgba(255,255,255,0.7) 1px, transparent 1.5px),
+        radial-gradient(circle at 60% 70%, rgba(255,255,255,0.6) 1px, transparent 1.5px),
+        radial-gradient(circle at 35% 80%, rgba(255,255,255,0.8) 1px, transparent 1.5px),
+        radial-gradient(circle at 88% 60%, rgba(255,255,255,0.6) 1px, transparent 1.5px);
+      animation: twinkle 5s linear infinite alternate;
+      opacity: 0.5;
+    }
+
+    .server-bg {
+      z-index: 0;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg width='1600' height='900' viewBox='0 0 1600 900' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='%239edcff' stroke-opacity='0.45'%3E%3Crect x='1080' y='120' width='290' height='520' rx='16'/%3E%3Crect x='1115' y='165' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='205' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='245' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='285' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='325' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='365' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='405' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='445' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='485' width='220' height='20' rx='6'/%3E%3Crect x='1115' y='525' width='220' height='20' rx='6'/%3E%3Ccircle cx='1290' cy='590' r='6' fill='%2363e6ff'/%3E%3Ccircle cx='1314' cy='590' r='6' fill='%238b5cff'/%3E%3Ccircle cx='1338' cy='590' r='6' fill='%2342f5b9'/%3E%3C/g%3E%3Cg stroke='%239edcff' stroke-opacity='0.23'%3E%3Crect x='180' y='170' width='340' height='440' rx='16'/%3E%3Crect x='220' y='215' width='255' height='18' rx='5'/%3E%3Crect x='220' y='252' width='255' height='18' rx='5'/%3E%3Crect x='220' y='289' width='255' height='18' rx='5'/%3E%3Crect x='220' y='326' width='255' height='18' rx='5'/%3E%3Crect x='220' y='363' width='255' height='18' rx='5'/%3E%3Crect x='220' y='400' width='255' height='18' rx='5'/%3E%3Crect x='220' y='437' width='255' height='18' rx='5'/%3E%3Crect x='220' y='474' width='255' height='18' rx='5'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .floating {
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(12px);
+      opacity: 0.35;
+      animation: drift 16s infinite ease-in-out alternate;
+    }
+
+    .orb:nth-child(1) {
+      width: 240px;
+      height: 240px;
+      top: 8%;
+      left: 4%;
+      background: rgba(99, 230, 255, 0.18);
+    }
+
+    .orb:nth-child(2) {
+      width: 300px;
+      height: 300px;
+      top: 56%;
+      right: 6%;
+      background: rgba(139, 92, 252, 0.16);
+      animation-duration: 20s;
+    }
+
+    .orb:nth-child(3) {
+      width: 190px;
+      height: 190px;
+      bottom: 8%;
+      left: 25%;
+      background: rgba(66, 245, 185, 0.12);
+      animation-duration: 18s;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(1150px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 84px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+      animation: fadeDown 1s ease;
+    }
+
+    .signature {
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.045);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--glow);
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .rainbow-title {
+      text-align: center;
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 900;
+      margin: 0 0 26px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #ff4d4d, #ff9a3c, #ffe14d, #63ff9d, #52e0ff, #7292ff, #d26bff, #ff4d4d);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowMove 7s linear infinite, pulse 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 14px rgba(255,255,255,0.08));
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 30px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow), var(--glow);
+      overflow: hidden;
+      animation: fadeUp 1s ease;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.06), transparent 32%, transparent 68%, rgba(99,230,255,0.05));
+      pointer-events: none;
+    }
+
+    .hero-left h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.4rem, 5vw, 5rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .gradient {
+      background: linear-gradient(90deg, #ffffff, #aee9ff, #9a8dff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.9;
+      max-width: 62ch;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #e6f7ff;
+      font-size: 0.95rem;
+      box-shadow: inset 0 0 16px rgba(255,255,255,0.03);
+    }
+
+    .visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+    }
+
+    .rack-wrap {
+      width: min(360px, 100%);
+      position: relative;
+    }
+
+    .rack-glow {
+      position: absolute;
+      inset: auto 10% -10% 10%;
+      height: 60px;
+      background: radial-gradient(circle, rgba(99,230,255,0.28), transparent 70%);
+      filter: blur(16px);
+    }
+
+    .rack {
+      position: relative;
+      padding: 26px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 0 35px rgba(255,255,255,0.05), 0 0 34px rgba(99,230,255,0.15);
+      animation: floatRack 4.5s ease-in-out infinite;
+    }
+
+    .rack-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      color: #d9eeff;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    .units {
+      display: grid;
+      gap: 10px;
+    }
+
+    .unit {
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(90deg, rgba(99,230,255,0.15), rgba(139,92,252,0.14));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .unit::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.23), transparent);
+      transform: translateX(-100%);
+      animation: scan 3.2s linear infinite;
+    }
+
+    .unit::after {
+      content: "";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      width: 56px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(99,230,255,0.7), rgba(66,245,185,0.7));
+      transform: translateY(-50%);
+      box-shadow: 0 0 10px rgba(99,230,255,0.35);
+    }
+
+    .lights {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #63e6ff;
+      box-shadow: 0 0 12px #63e6ff;
+      animation: blink 1.8s infinite alternate;
+    }
+
+    .light:nth-child(2) {
+      background: #8b5cff;
+      box-shadow: 0 0 12px #8b5cff;
+      animation-delay: 0.4s;
+    }
+
+    .light:nth-child(3) {
+      background: #42f5b9;
+      box-shadow: 0 0 12px #42f5b9;
+      animation-delay: 0.8s;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .stat {
+      padding: 14px 12px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.2rem;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1.4rem;
+    }
+
+    .content {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.85;
+      font-size: 1rem;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+      background: var(--card-strong);
+    }
+
+    .quote {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-left: 3px solid var(--accent);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.035);
+      color: #e4f7ff;
+      font-style: italic;
+      line-height: 1.8;
+    }
+
+    .footer {
+      text-align: center;
+      color: #8aa7c7;
+      margin-top: 24px;
+      font-size: 0.96rem;
+      animation: fadeUp 1.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(26px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes drift {
+      from {
+        transform: translateY(0) translateX(0) scale(1);
+      }
+      to {
+        transform: translateY(-32px) translateX(24px) scale(1.08);
+      }
+    }
+
+    @keyframes floatRack {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes scan {
+      to {
+        transform: translateX(100%);
+      }
+    }
+
+    @keyframes blink {
+      from {
+        opacity: 0.45;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes rainbowMove {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 100% 50%;
+      }
+    }
+
+    @keyframes twinkle {
+      from {
+        opacity: 0.35;
+      }
+      to {
+        opacity: 0.6;
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.02);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 24px;
+        border-radius: 24px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        width: min(100% - 16px, 100%);
+      }
+
+      .signature {
+        font-size: 0.82rem;
+        letter-spacing: 0.12em;
+      }
+
+      .rainbow-title {
+        margin-bottom: 18px;
+      }
+
+      .hero-left h1 {
+        font-size: 2.2rem;
+      }
+
+      .lead,
+      .content p {
+        font-size: 0.97rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="stars"></div>
+  <div class="server-bg"></div>
+
+  <div class="floating">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+  </div>
+
+  <main class="container">
+    <div class="topbar">
+      <div class="signature">By Akbar</div>
+    </div>
+
+    <div class="rainbow-title">Создал Акбар</div>
+
+    <section class="hero">
+      <div class="panel hero-left">
+        <h1><span class="gradient">Реферат</span><br>про серверы</h1>
+        <p class="lead">
+          Серверы играют одну из самых важных ролей в современной цифровой среде. Именно они обеспечивают хранение данных,
+          обработку запросов, работу сайтов, приложений, онлайн-игр, видеосервисов и облачных платформ. Без серверов невозможно
+          представить интернет, электронную почту, социальные сети и многие другие технологии, которыми люди пользуются каждый день.
+        </p>
+
+        <div class="chips">
+          <div class="chip">Хранение данных</div>
+          <div class="chip">Обработка запросов</div>
+          <div class="chip">Безопасность</div>
+          <div class="chip">Стабильная работа сайтов</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>24/7</strong>
+            <span>работа серверов</span>
+          </div>
+          <div class="stat">
+            <strong>1000+</strong>
+            <span>одновременных запросов</span>
+          </div>
+          <div class="stat">
+            <strong>∞</strong>
+            <span>важность в IT</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel visual">
+        <div class="rack-wrap">
+          <div class="rack-glow"></div>
+          <div class="rack">
+            <div class="rack-head">
+              <span>Server Core</span>
+              <span>Online</span>
+            </div>
+
+            <div class="units">
+              <div class="unit"></div>
+              <div class="unit"></div>
+              <div class="unit"></div>
+              <div class="unit"></div>
+              <div class="unit"></div>
+              <div class="unit"></div>
+            </div>
+
+            <div class="lights">
+              <div class="light"></div>
+              <div class="light"></div>
+              <div class="light"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <article class="panel">
+        <h2 class="section-title">Что такое сервер</h2>
+        <p>
+          Сервер — это мощный компьютер или специальная программа, которая предоставляет ресурсы, данные и услуги другим устройствам.
+          Эти устройства называют клиентами. Например, когда человек открывает сайт, его браузер отправляет запрос на сервер,
+          а сервер в ответ передаёт нужную страницу, изображения и другую информацию.
+        </p>
+      </article>
+
+      <article class="panel">
+        <h2 class="section-title">Основные виды серверов</h2>
+        <p>
+          Существуют разные виды серверов: веб-серверы обслуживают сайты, файловые серверы хранят документы,
+          почтовые серверы отвечают за электронную почту, а игровые серверы поддерживают онлайн-игры. Также существуют серверы баз данных,
+          которые позволяют быстро находить, обрабатывать и хранить большие объёмы информации.
+        </p>
+      </article>
+
+      <article class="panel">
+        <h2 class="section-title">Зачем серверы нужны</h2>
+        <p>
+          Серверы нужны для централизованной работы данных и программ. Благодаря им тысячи и даже миллионы пользователей могут
+          одновременно пользоваться одним сайтом или сервисом. Серверы помогают организовывать хранение информации, ускоряют доступ
+          к данным и обеспечивают стабильную работу цифровых систем.
+        </p>
+      </article>
+
+      <article class="panel">
+        <h2 class="section-title">Надёжность и безопасность</h2>
+        <p>
+          Очень важной задачей серверов является защита информации. Для этого используются резервные копии, системы шифрования,
+          антивирусная защита и ограничение доступа. Чем надёжнее сервер, тем меньше риск потери данных и сбоев в работе.
+          Особенно это важно для банков, школ, больниц, интернет-магазинов и крупных компаний.
+        </p>
+      </article>
+
+      <article class="panel full">
+        <h2 class="section-title">Заключение</h2>
+        <p>
+          Таким образом, серверы являются основой современной информационной инфраструктуры. Они обеспечивают работу интернета,
+          приложений и цифровых сервисов, делают возможной быструю передачу данных и помогают хранить огромные объёмы информации.
+          В будущем роль серверов будет только возрастать, так как технологии продолжают развиваться, а потребность в надёжных
+          вычислительных системах становится всё выше.
+        </p>
+
+        <div class="quote">
+          Серверы — это невидимая, но крайне важная часть цифрового мира, без которой невозможна работа большинства современных технологий.
+        </div>
+      </article>
+    </section>
+
+    <div class="footer">Современный HTML-сайт с анимацией, эффектами и темой серверов</div>
+  </main>
+</body>
+</html>
